@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
-import { ShieldAlert, Activity, Radio, Wifi } from "lucide-react";
+import { ShieldAlert, Activity, Radio, Wifi, Zap } from "lucide-react";
 
-const BACKEND_HTTP = window.location.hostname.includes("github.dev")
-  ? `https://${window.location.hostname.replace("-5173.", "-8000.")}`
-  : "http://localhost:8000";
+const BACKEND_HTTP =
+  import.meta.env.VITE_API_URL ||
+  (window.location.hostname.includes("github.dev")
+    ? `https://${window.location.hostname.replace("-5173.", "-8000.")}`
+    : "http://localhost:8000");
 
 const BACKEND_WS = BACKEND_HTTP.replace(/^http/, "ws") + "/ws/live";
 
@@ -35,9 +37,13 @@ export default function App() {
     return () => ws.close();
   }, []);
 
+  const triggerSimulation = async (type) => {
+    await fetch(`${BACKEND_HTTP}/api/simulate/${type}`, { method: "POST" });
+  };
+
   return (
     <div style={{ minHeight: "100vh", background: "#0f172a", color: "#f8fafc", padding: "2rem", fontFamily: "system-ui, sans-serif" }}>
-      <header style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderBottom: "1px solid #1e293b", paddingBottom: "1rem", marginBottom: "2rem" }}>
+      <header style={{ display: "flex", flexWrap: "wrap", gap: "1rem", justifyContent: "space-between", alignItems: "center", borderBottom: "1px solid #1e293b", paddingBottom: "1rem", marginBottom: "2rem" }}>
         <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
           <ShieldAlert size={32} color="#ef4444" />
           <div>
@@ -45,9 +51,18 @@ export default function App() {
             <small style={{ color: "#94a3b8" }}>Real-Time Packet Inspection & Intrusion Detection</small>
           </div>
         </div>
-        <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", background: "#1e293b", padding: "0.5rem 1rem", borderRadius: "999px" }}>
-          <Radio size={16} color={connected ? "#22c55e" : "#ef4444"} />
-          <span style={{ fontSize: "0.875rem" }}>{connected ? "Live Stream Active" : "Disconnected"}</span>
+
+        <div style={{ display: "flex", gap: "0.75rem", alignItems: "center" }}>
+          <button onClick={() => triggerSimulation("port-scan")} style={{ background: "#f59e0b", color: "#0f172a", border: "none", padding: "0.5rem 0.9rem", borderRadius: "6px", fontWeight: "600", cursor: "pointer", display: "flex", alignItems: "center", gap: "0.35rem" }}>
+            <Zap size={15} /> Simulate Port Scan
+          </button>
+          <button onClick={() => triggerSimulation("arp-spoof")} style={{ background: "#ef4444", color: "#fff", border: "none", padding: "0.5rem 0.9rem", borderRadius: "6px", fontWeight: "600", cursor: "pointer", display: "flex", alignItems: "center", gap: "0.35rem" }}>
+            <Zap size={15} /> Simulate ARP Spoof
+          </button>
+          <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", background: "#1e293b", padding: "0.5rem 1rem", borderRadius: "999px" }}>
+            <Radio size={16} color={connected ? "#22c55e" : "#ef4444"} />
+            <span style={{ fontSize: "0.875rem" }}>{connected ? "Live 24×7" : "Reconnecting..."}</span>
+          </div>
         </div>
       </header>
 
@@ -69,7 +84,7 @@ export default function App() {
 
       {alerts.length === 0 ? (
         <div style={{ background: "#1e293b", padding: "2rem", borderRadius: "0.75rem", textAlign: "center", color: "#94a3b8" }}>
-          No anomalies detected yet. Run <code>simulate_attack.py</code> to test detection rules.
+          Monitoring network traffic. Click a simulation button above to test real-time detection.
         </div>
       ) : (
         <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
